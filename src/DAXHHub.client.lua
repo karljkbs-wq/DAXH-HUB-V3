@@ -16,6 +16,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local GREEN = Color3.fromRGB(57, 255, 20)
 local DARK = Color3.fromRGB(18, 22, 20)
 local PANEL = Color3.fromRGB(27, 33, 29)
+local WHITE = Color3.fromRGB(245, 245, 245)
 
 local function round(parent, radius)
     local c = Instance.new("UICorner")
@@ -23,88 +24,83 @@ local function round(parent, radius)
     c.Parent = parent
 end
 
-local function outline(parent)
+local function outline(parent, thickness)
     local s = Instance.new("UIStroke")
     s.Color = GREEN
-    s.Thickness = 2
+    s.Thickness = thickness or 1
     s.Parent = parent
 end
 
 local watermark = Instance.new("Frame")
 watermark.Name = "VSM7MD_Watermark"
-watermark.Size = UDim2.fromOffset(180, 40)
-watermark.Position = UDim2.new(0, 14, 1, -58)
+watermark.Size = UDim2.fromOffset(166, 38)
+watermark.Position = UDim2.new(0, 12, 1, -52)
 watermark.BackgroundColor3 = DARK
-watermark.BackgroundTransparency = 0.2
+watermark.BackgroundTransparency = 0.12
 watermark.BorderSizePixel = 0
 watermark.Parent = gui
 round(watermark, 10)
-outline(watermark)
+outline(watermark, 1.5)
 
 local wmText = Instance.new("TextLabel")
 wmText.BackgroundTransparency = 1
 wmText.Size = UDim2.fromScale(1, 1)
 wmText.Font = Enum.Font.GothamBold
-wmText.Text = "VS M7MD"
+wmText.Text = "VS M7MD  •  ONLINE"
 wmText.TextColor3 = GREEN
-wmText.TextSize = 20
+wmText.TextSize = 14
 wmText.Parent = watermark
-
-task.spawn(function()
-    while gui.Parent do
-        wmText.TextTransparency = 0.25
-        task.wait(0.5)
-        wmText.TextTransparency = 0
-        task.wait(0.5)
-    end
-end)
 
 local panel = Instance.new("Frame")
 panel.Name = "MainPanel"
-panel.Size = UDim2.fromOffset(270, 220)
-panel.Position = UDim2.new(0.5, -135, 0.5, -110)
+panel.Size = UDim2.fromOffset(276, 264)
+panel.Position = UDim2.new(0.5, -138, 0.5, -132)
 panel.BackgroundColor3 = DARK
 panel.BorderSizePixel = 0
 panel.Parent = gui
-round(panel, 12)
-outline(panel)
+round(panel, 14)
+outline(panel, 2)
+
+local sizeLimit = Instance.new("UISizeConstraint")
+sizeLimit.MinSize = Vector2.new(250, 250)
+sizeLimit.MaxSize = Vector2.new(320, 300)
+sizeLimit.Parent = panel
 
 local title = Instance.new("TextLabel")
 title.BackgroundTransparency = 1
-title.Position = UDim2.fromOffset(10, 8)
-title.Size = UDim2.new(1, -20, 0, 30)
+title.Position = UDim2.fromOffset(12, 9)
+title.Size = UDim2.new(1, -24, 0, 28)
 title.Font = Enum.Font.GothamBold
 title.Text = "DAXH HUB V3"
 title.TextColor3 = GREEN
-title.TextSize = 19
+title.TextSize = 20
 title.Parent = panel
 
 local subtitle = Instance.new("TextLabel")
 subtitle.BackgroundTransparency = 1
-subtitle.Position = UDim2.fromOffset(10, 36)
-subtitle.Size = UDim2.new(1, -20, 0, 20)
+subtitle.Position = UDim2.fromOffset(10, 37)
+subtitle.Size = UDim2.new(1, -20, 0, 18)
 subtitle.Font = Enum.Font.Gotham
-subtitle.Text = "URBAN RELOAD | VS M7MD"
-subtitle.TextColor3 = Color3.new(1, 1, 1)
+subtitle.Text = "URBAN RELOAD  |  VS M7MD"
+subtitle.TextColor3 = WHITE
+subtitle.TextTransparency = 0.18
 subtitle.TextSize = 10
 subtitle.Parent = panel
 
 local function makeButton(label, y)
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, -20, 0, 36)
-    b.Position = UDim2.fromOffset(10, y)
+    b.Size = UDim2.new(1, -24, 0, 38)
+    b.Position = UDim2.fromOffset(12, y)
     b.BackgroundColor3 = PANEL
     b.BorderSizePixel = 0
+    b.AutoButtonColor = true
     b.Font = Enum.Font.GothamBold
     b.Text = label
-    b.TextColor3 = Color3.new(1, 1, 1)
+    b.TextColor3 = WHITE
     b.TextSize = 13
     b.Parent = panel
-    round(b, 8)
-    local s = Instance.new("UIStroke")
-    s.Color = GREEN
-    s.Thickness = 1
-    s.Parent = b
+    round(b, 9)
+    outline(b, 1)
     return b
 end
 
@@ -113,15 +109,15 @@ crosshair.Name = "LocalCrosshair"
 crosshair.BackgroundTransparency = 1
 crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
 crosshair.Position = UDim2.fromScale(0.5, 0.5)
-crosshair.Size = UDim2.fromOffset(30, 30)
+crosshair.Size = UDim2.fromOffset(34, 34)
 crosshair.Font = Enum.Font.GothamBold
 crosshair.Text = "+"
 crosshair.TextColor3 = GREEN
-crosshair.TextSize = 28
+crosshair.TextSize = 30
 crosshair.Visible = false
 crosshair.Parent = gui
 
-local crosshairButton = makeButton("مؤشر الشاشة: OFF", 68)
+local crosshairButton = makeButton("مؤشر الشاشة: OFF", 66)
 crosshairButton.Activated:Connect(function()
     crosshair.Visible = not crosshair.Visible
     crosshairButton.Text = crosshair.Visible and "مؤشر الشاشة: ON" or "مؤشر الشاشة: OFF"
@@ -129,18 +125,33 @@ end)
 
 local fpsLabel = Instance.new("TextLabel")
 fpsLabel.BackgroundTransparency = 1
-fpsLabel.Position = UDim2.fromOffset(10, 112)
-fpsLabel.Size = UDim2.new(1, -20, 0, 22)
-fpsLabel.Font = Enum.Font.Gotham
+fpsLabel.Position = UDim2.fromOffset(12, 111)
+fpsLabel.Size = UDim2.new(1, -24, 0, 22)
+fpsLabel.Font = Enum.Font.GothamBold
 fpsLabel.Text = "FPS: --"
 fpsLabel.TextColor3 = GREEN
-fpsLabel.TextSize = 13
+fpsLabel.TextSize = 14
 fpsLabel.Parent = panel
 
-local hideButton = makeButton("إخفاء القائمة", 160)
+local fpsButton = makeButton("عداد FPS: ON", 143)
+local fpsEnabled = true
+fpsButton.Activated:Connect(function()
+    fpsEnabled = not fpsEnabled
+    fpsLabel.Visible = fpsEnabled
+    fpsButton.Text = fpsEnabled and "عداد FPS: ON" or "عداد FPS: OFF"
+end)
+
+local watermarkButton = makeButton("العلامة المائية: ON", 187)
+watermarkButton.Activated:Connect(function()
+    watermark.Visible = not watermark.Visible
+    watermarkButton.Text = watermark.Visible and "العلامة المائية: ON" or "العلامة المائية: OFF"
+end)
+
+local hideButton = makeButton("إخفاء القائمة", 231)
+
 local openButton = Instance.new("TextButton")
-openButton.Size = UDim2.fromOffset(48, 42)
-openButton.Position = UDim2.new(1, -62, 0, 18)
+openButton.Size = UDim2.fromOffset(48, 44)
+openButton.Position = UDim2.new(1, -62, 0, 16)
 openButton.BackgroundColor3 = DARK
 openButton.Text = "D"
 openButton.TextColor3 = GREEN
@@ -148,16 +159,53 @@ openButton.TextSize = 20
 openButton.Font = Enum.Font.GothamBold
 openButton.Visible = false
 openButton.Parent = gui
-round(openButton, 10)
-outline(openButton)
+round(openButton, 11)
+outline(openButton, 1.5)
 
 hideButton.Activated:Connect(function()
     panel.Visible = false
     openButton.Visible = true
 end)
+
 openButton.Activated:Connect(function()
     panel.Visible = true
     openButton.Visible = false
+end)
+
+-- Drag the panel using touch or mouse from its header area.
+local dragging = false
+local dragStart
+local startPosition
+
+local function updateDrag(input)
+    local delta = input.Position - dragStart
+    panel.Position = UDim2.new(
+        startPosition.X.Scale,
+        startPosition.X.Offset + delta.X,
+        startPosition.Y.Scale,
+        startPosition.Y.Offset + delta.Y
+    )
+end
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPosition = panel.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch) then
+        updateDrag(input)
+    end
 end)
 
 local frames, elapsed = 0, 0
@@ -165,7 +213,9 @@ RunService.RenderStepped:Connect(function(dt)
     frames += 1
     elapsed += dt
     if elapsed >= 1 then
-        fpsLabel.Text = "FPS: " .. tostring(math.floor(frames / elapsed + 0.5))
+        if fpsEnabled then
+            fpsLabel.Text = "FPS: " .. tostring(math.floor(frames / elapsed + 0.5))
+        end
         frames, elapsed = 0, 0
     end
 end)
