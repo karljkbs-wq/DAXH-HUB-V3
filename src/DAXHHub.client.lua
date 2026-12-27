@@ -53,7 +53,7 @@ wmText.Parent = watermark
 
 local panel = Instance.new("Frame")
 panel.Name = "MainPanel"
-panel.Size = UDim2.fromOffset(276, 264)
+panel.Size = UDim2.fromOffset(276, 308)
 panel.Position = UDim2.new(0.5, -138, 0.5, -132)
 panel.BackgroundColor3 = DARK
 panel.BorderSizePixel = 0
@@ -165,7 +165,47 @@ watermarkButton.Activated:Connect(function()
     watermarkButton.Text = watermark.Visible and "العلامة المائية: ON" or "العلامة المائية: OFF"
 end)
 
-local hideButton = makeButton("إخفاء القائمة", 231)
+-- Safe highlight for NPC/models explicitly tagged "DAXH_Target" in your own experience.
+local CollectionService = game:GetService("CollectionService")
+local targetHighlightsEnabled = false
+
+local targetButton = makeButton("تمييز أهداف التدريب: OFF", 231)
+local function refreshTargetHighlights()
+    for _, target in ipairs(CollectionService:GetTagged("DAXH_Target")) do
+        if target:IsA("Model") then
+            local existing = target:FindFirstChild("DaxhTrainingHighlight")
+            if targetHighlightsEnabled then
+                if not existing then
+                    local h = Instance.new("Highlight")
+                    h.Name = "DaxhTrainingHighlight"
+                    h.FillColor = GREEN
+                    h.OutlineColor = WHITE
+                    h.FillTransparency = 0.55
+                    h.DepthMode = Enum.HighlightDepthMode.Occluded
+                    h.Parent = target
+                end
+            elseif existing then
+                existing:Destroy()
+            end
+        end
+    end
+end
+
+targetButton.Activated:Connect(function()
+    targetHighlightsEnabled = not targetHighlightsEnabled
+    targetButton.Text = targetHighlightsEnabled and "تمييز أهداف التدريب: ON" or "تمييز أهداف التدريب: OFF"
+    refreshTargetHighlights()
+end)
+
+CollectionService:GetInstanceAddedSignal("DAXH_Target"):Connect(function()
+    if targetHighlightsEnabled then refreshTargetHighlights() end
+end)
+CollectionService:GetInstanceRemovedSignal("DAXH_Target"):Connect(function(target)
+    local existing = target:FindFirstChild("DaxhTrainingHighlight")
+    if existing then existing:Destroy() end
+end)
+
+local hideButton = makeButton("إخفاء القائمة", 275)
 
 local openButton = Instance.new("TextButton")
 openButton.Size = UDim2.fromOffset(48, 44)
