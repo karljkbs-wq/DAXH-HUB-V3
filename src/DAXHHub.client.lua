@@ -58,6 +58,23 @@ panel.Position = UDim2.new(0.5, -138, 0.5, -132)
 panel.BackgroundColor3 = DARK
 panel.BorderSizePixel = 0
 panel.Parent = gui
+local panelScale = Instance.new("UIScale")
+panelScale.Scale = 1
+panelScale.Parent = panel
+
+local function updateMobileScale()
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    local viewport = camera.ViewportSize
+    local scale = math.min(1, viewport.X / 390, viewport.Y / 520)
+    panelScale.Scale = math.clamp(scale, 0.78, 1)
+end
+
+updateMobileScale()
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateMobileScale)
+end
+
 round(panel, 14)
 outline(panel, 2)
 
@@ -75,6 +92,7 @@ title.Text = "DAXH HUB V3"
 title.TextColor3 = GREEN
 title.TextSize = 20
 title.Parent = panel
+title.Active = true
 
 local subtitle = Instance.new("TextLabel")
 subtitle.BackgroundTransparency = 1
