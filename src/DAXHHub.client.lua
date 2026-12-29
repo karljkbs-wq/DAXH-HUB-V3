@@ -208,6 +208,7 @@ scroll.BackgroundTransparency = 1
 scroll.BorderSizePixel = 0
 scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scroll.ScrollingEnabled = true
 scroll.ScrollBarThickness = 4
 scroll.ScrollBarImageColor3 = C.glow
 scroll.Parent = content
@@ -222,6 +223,7 @@ local function makeCard(parent, height)
     f.Size = UDim2.new(1, -8, 0, height or 38)
     f.BackgroundColor3 = C.bgCard
     f.BorderSizePixel = 0
+    f.LayoutOrder = #parent:GetChildren()
     f.Parent = parent
     Instance.new("UICorner", f).CornerRadius = UDim.new(0, 8)
     local st = Instance.new("UIStroke")
@@ -464,11 +466,20 @@ local function openPage(name)
         end
     end
     for _, child in ipairs(scroll:GetChildren()) do
-        if child:IsA("Frame") or child:IsA("TextLabel") then child:Destroy() end
+        if child:IsA("Frame") or child:IsA("TextLabel") or child:IsA("TextButton") then
+            child:Destroy()
+        end
     end
+    scroll.CanvasPosition = Vector2.new(0, 0)
     pageTitle.Text = "▸ " .. name
     pageSub.Text = "HMDvs V2 • " .. name .. " Module"
     if Pages[name] then Pages[name](scroll) end
+    task.defer(function()
+        local layout = scroll:FindFirstChildOfClass("UIListLayout")
+        if layout then
+            scroll.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 20)
+        end
+    end)
 end
 
 local function addSideButton(name)
@@ -504,7 +515,7 @@ registerPage("ESP", function(p)
     addToggle(p, "Distance", "ESP_Distance")
     addToggle(p, "Skeleton", "ESP_Skeleton")
     addToggle(p, "Box ESP", "ESP_Box")
-    addToggle(p, "Weapon ESP", "ESP_Weapon")
+    addToggle(p, "Weapon", "ESP_Weapon")
     addToggle(p, "Visibility Check", "ESP_VisCheck")
     addColorPicker(p, "ESP Colors", "ESP_Color")
     addSlider(p, "ESP Distance (Max)", "ESP_DistanceMax", 50, 1500, 10)
@@ -569,20 +580,9 @@ end)
 -- ================= 8) Performance =================
 local perfLabel
 registerPage("Performance", function(p)
-    perfLabel = addInfo(p, "FPS: ...  |  Ping: ...  |  PlayTime: ...")
+    perfLabel = addInfo(p, "FPS: ...  |  Ping: ...  |  Uptime: ...")
     RunService.RenderStepped:Connect(function(dt)
         if perfLabel and perfLabel.Parent then
             local fps = math.floor(1 / math.max(dt, 1e-4))
             local ping = math.floor(LP:GetNetworkPing() * 1000)
-            local t = math.floor(tick() - (LP:GetAttribute("JoinTime") or 0))
-            perfLabel.Text = string.format("FPS: %d  |  Ping: %dms  |  Uptime: %ds", fps, ping, t)
-        end
-    end)
-end)
-
--- ================= 9) Settings =================
-local function saveSettings()
-    local data = {}
-    for k, v in pairs(S) do
-        if typeof(v) == "Color3" then
-            data[k] = {r=v.R, g=v.G, b=v.B}
+            local t = math.floor(t
